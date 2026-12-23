@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Malgun Gothic', sans-serif; color: #1f2937; background: #f5f6f8; }
+button { padding: 8px 16px; font: inherit; cursor: pointer; }
+
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 32px; background: #fff; border-bottom: 1px solid #e3e7ed; }
+.topbar nav { display: flex; gap: 32px; flex: 1; height: 100%; margin-left: 24px; }
+.topbar .logo { display: flex; align-items: center; gap: 8px; color: #14284b; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-decoration: none; }
+.topbar .menu { position: relative; display: flex; }
+.topbar .menu > a { display: flex; align-items: center; color: #5b6677; font-size: 15px; text-decoration: none; border-top: 2px solid transparent; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
+.topbar .menu:hover > a { color: #14284b; }
+.topbar .menu > a.active { color: #14284b; font-weight: 700; border-bottom-color: #1f5fd6; }
+.topbar .submenu { position: absolute; top: 100%; left: -16px; display: flex; flex-direction: column; min-width: 160px; padding: 8px; background: #fff; border: 1px solid #e3e7ed; border-radius: 0 0 8px 8px; box-shadow: 0 8px 20px rgb(20 40 75 / 10%); visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
+.topbar .menu:hover .submenu, .topbar .menu:has(:focus-visible) .submenu { visibility: visible; opacity: 1; }
+.topbar .submenu a { padding: 10px 12px; color: #5b6677; font-size: 14px; text-decoration: none; border-radius: 4px; }
+.topbar .submenu a:hover { color: #14284b; background: #f0f4fb; }
+.topbar .submenu a.active { color: #1f5fd6; font-weight: 700; }
+.topbar button { padding: 7px 14px; color: #5b6677; font-size: 14px; background: transparent; border: 1px solid #cfd6e0; border-radius: 6px; transition: color 0.15s, border-color 0.15s; }
+.topbar button:hover { color: #14284b; border-color: #14284b; }
+.topbar .my-info { color: #5b6677; font-size: 14px; text-decoration: none; }
+.topbar .my-info strong { color: #14284b; }
+.topbar .my-info:hover, .topbar .my-info.active { color: #1f5fd6; }
+
+.info { display: grid; grid-template-columns: 120px 1fr; gap: 12px; max-width: 480px; margin: 0; padding: 24px; background: #fff; border: 1px solid #e3e7ed; border-radius: 8px; }
+.info dt { color: #5b6677; }
+.info dd { margin: 0; font-weight: 700; }
+
+main { padding: 32px; }
+
+.login-page { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+.login { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 400px; padding: 40px; background: #fff; border: 1px solid #e3e7ed; border-radius: 12px; }
+.login svg { align-self: center; }
+.login h1 { margin: 0; text-align: center; color: #14284b; font-size: 28px; letter-spacing: -0.5px; }
+.login p { margin: -12px 0 8px; text-align: center; color: #5b6677; font-size: 15px; }
+.login label { display: flex; flex-direction: column; gap: 8px; color: #14284b; font-size: 14px; font-weight: 700; }
+.login input { height: 46px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 400; border: 1px solid #cfd6e0; border-radius: 6px; }
+.login input:focus { outline: 2px solid #1f5fd6; outline-offset: -1px; }
+.login button { height: 48px; margin-top: 8px; color: #fff; font-weight: 700; background: #1f5fd6; border: 0; border-radius: 6px; transition: background 0.15s; }
+.login button:hover { background: #174cae; }
