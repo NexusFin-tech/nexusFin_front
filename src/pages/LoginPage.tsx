@@ -1,14 +1,25 @@
-import type { SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
+import { errorMessage, getMe, login, type Member } from '../api'
 import Logo from '../components/Logo'
 
-type Props = { onLogin: (userId: string) => void }
+type Props = { notice: string; onLogin: (member: Member) => void; onSignup: () => void }
 
-export default function LoginPage({ onLogin }: Props) {
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+export default function LoginPage({ notice, onLogin, onSignup }: Props) {
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    // TODO: 백엔드 로그인 API가 완성되면 여기서 아이디와 비밀번호를 확인한다
     const form = new FormData(event.currentTarget)
-    onLogin(String(form.get('userId')))
+    setError('')
+    setSubmitting(true)
+    try {
+      await login(String(form.get('userId')), String(form.get('password')))
+      onLogin(await getMe())
+    } catch (e) {
+      setError(errorMessage(e))
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -25,7 +36,13 @@ export default function LoginPage({ onLogin }: Props) {
           비밀번호
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
-        <button type="submit">로그인</button>
+        {error ? (
+          <div className="message error" role="alert">{error}</div>
+        ) : (
+          notice && <div className="message" role="status">{notice}</div>
+        )}
+        <button type="submit" disabled={submitting}>로그인</button>
+        <button type="button" className="secondary" onClick={onSignup}>회원가입</button>
       </form>
     </main>
   )

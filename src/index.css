@@ -36,3 +36,8 @@ main { padding: 32px; }
 .login input:focus { outline: 2px solid #1f5fd6; outline-offset: -1px; }
 .login button { height: 48px; margin-top: 8px; color: #fff; font-weight: 700; background: #1f5fd6; border: 0; border-radius: 6px; transition: background 0.15s; }
 .login button:hover { background: #174cae; }
+.login button:disabled { opacity: 0.6; cursor: default; }
+.login .secondary { margin-top: -8px; color: #5b6677; background: #fff; border: 1px solid #cfd6e0; }
+.login .secondary:hover { color: #14284b; background: #fff; border-color: #14284b; }
+.login .message { color: #1f5fd6; font-size: 14px; text-align: center; }
+.login .message.error { color: #c62828; }

@@ -22,3 +22,28 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Oracle DB Wallet (접속 인증 파일)
+[Ww]allet*/
+[Ww]allet*.zip
+cwallet.sso
+ewallet.*
+tnsnames.ora
+sqlnet.ora
+ojdbc.properties
+*.jks
+*.p12
+*.pem
+
+# Build / test output
+*.tsbuildinfo
+coverage
+
+# OS
+Thumbs.db
+Desktop.ini
