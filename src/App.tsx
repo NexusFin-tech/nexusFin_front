@@ -9,7 +9,7 @@ import LoginPage from './pages/LoginPage'
 import MyInfoPage from './pages/MyInfoPage'
 import WorkInProgressPage from './pages/WorkInProgressPage'
 
-// 아직 화면이 없는 메뉴. 상위 메뉴와 하위 항목을 한 줄로 펼친다
+// 아직 화면이 없는 메뉴. 상위 메뉴와 하위 항목을 한 줄로 펼친다   
 const pages = menus
   .flatMap((menu) => [menu, ...menu.children])
   .filter((page) => !page.path.startsWith('/hr'))
