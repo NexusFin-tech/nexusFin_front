@@ -2,9 +2,9 @@ import { useState, type SubmitEvent } from 'react'
 import { errorMessage, getMe, login, type Member } from '../api'
 import Logo from '../components/Logo'
 
-type Props = { notice: string; onLogin: (member: Member) => void; onSignup: () => void }
+type Props = { notice: string; onLogin: (member: Member) => void }
 
-export default function LoginPage({ notice, onLogin, onSignup }: Props) {
+export default function LoginPage({ notice, onLogin }: Props) {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -42,7 +42,6 @@ export default function LoginPage({ notice, onLogin, onSignup }: Props) {
           notice && <div className="message" role="status">{notice}</div>
         )}
         <button type="submit" disabled={submitting}>로그인</button>
-        <button type="button" className="secondary" onClick={onSignup}>회원가입</button>
       </form>
     </main>
   )

@@ -1,4 +1,5 @@
 import type { Member } from '../api'
+import { formatPhone } from '../format'
 
 type Props = { member: Member }
 
@@ -16,7 +17,7 @@ export default function MyInfoPage({ member }: Props) {
         <dt>이름</dt>
         <dd>{member.name}</dd>
         <dt>휴대폰</dt>
-        <dd>{member.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')}</dd>
+        <dd>{formatPhone(member.phone)}</dd>
         <dt>생년월일</dt>
         <dd>{member.birthDate ?? '-'}</dd>
         <dt>이메일</dt>

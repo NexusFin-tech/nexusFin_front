@@ -16,7 +16,13 @@ export type Member = {
   createdAt: string
 }
 
-export type SignupRequest = {
+// 목록에는 생년월일, 주소가 오지 않는다
+export type MemberListItem = Pick<
+  Member,
+  'memberId' | 'loginId' | 'name' | 'phone' | 'email' | 'status' | 'createdAt'
+>
+
+export type NewMember = {
   loginId: string
   password: string
   name: string
@@ -56,10 +62,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body
 }
 
-function post<T>(path: string, body: unknown) {
+const authHeader = () => ({ Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY)}` })
+
+function post<T>(path: string, body: unknown, headers: Record<string, string> = {}) {
   return request<T>(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   })
 }
@@ -73,9 +81,10 @@ export async function login(loginId: string, password: string) {
   sessionStorage.setItem(TOKEN_KEY, accessToken)
 }
 
-export const signup = (body: SignupRequest) => post<Member>('/members', body)
+function get<T>(path: string) {
+  return request<T>(path, { headers: authHeader() })
+}
 
-export const getMe = () =>
-  request<Member>('/members/me', {
-    headers: { Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY)}` },
-  })
+export const getMe = () => get<Member>('/members/me')
+export const getMembers = () => get<MemberListItem[]>('/members')
+export const createMember = (body: NewMember) => post<Member>('/members', body, authHeader())

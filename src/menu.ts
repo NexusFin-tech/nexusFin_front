@@ -45,4 +45,12 @@ export const menus = [
       { title: '공지사항 3', path: '/notices/3' },
     ],
   },
+  {
+    title: '인사관리',
+    path: '/hr',
+    children: [
+      { title: '인사관리 리스트', path: '/hr/list' },
+      { title: '직원 등록', path: '/hr/new' },
+    ],
+  },
 ]
