@@ -1,6 +1,7 @@
 // 백엔드 API 호출. 개발 서버에서는 vite.config.ts 의 프록시가 /api 를 백엔드로 넘긴다.
 
 const TOKEN_KEY = 'accessToken'
+const EXPIRES_KEY = 'accessTokenExpiresAt'
 
 export type Member = {
   memberId: number
@@ -74,12 +75,30 @@ function send<T>(method: 'POST' | 'PUT', path: string, body: unknown, headers: R
 }
 
 // 토큰은 탭을 닫으면 사라지는 sessionStorage 에 둔다 (새로고침에는 유지)
-export const hasToken = () => sessionStorage.getItem(TOKEN_KEY) !== null
-export const logout = () => sessionStorage.removeItem(TOKEN_KEY)
+export const hasToken = () => sessionStorage.getItem(TOKEN_KEY) !== null && getExpiresAt() > Date.now()
+export function logout() {
+  sessionStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(EXPIRES_KEY)
+}
+
+/** 로그인이 끝나는 시각(ms). 로그인하지 않았으면 0. */
+export const getExpiresAt = () => Number(sessionStorage.getItem(EXPIRES_KEY))
+
+type Session = { accessToken: string; expiresIn: number }
+
+function saveSession({ accessToken, expiresIn }: Session) {
+  sessionStorage.setItem(TOKEN_KEY, accessToken)
+  // PC 시계가 서버와 달라도 맞도록, 받은 시점부터 남은 시간을 센다
+  sessionStorage.setItem(EXPIRES_KEY, String(Date.now() + expiresIn * 1000))
+}
 
 export async function login(loginId: string, password: string) {
-  const { accessToken } = await send<{ accessToken: string }>('POST', '/auth/login', { loginId, password })
-  sessionStorage.setItem(TOKEN_KEY, accessToken)
+  saveSession(await send<Session>('POST', '/auth/login', { loginId, password }))
+}
+
+/** 로그인 시간을 처음부터 다시 시작한다. */
+export async function extendSession() {
+  saveSession(await send<Session>('POST', '/auth/extend', {}, authHeader()))
 }
 
 function get<T>(path: string) {

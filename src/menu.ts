@@ -1,3 +1,6 @@
+// 화면이 만들어진 업무. 나머지 메뉴는 준비 중으로 표시한다.
+export const isReady = (path: string) => path.startsWith('/hr')
+
 // 상단 메뉴와 하위 항목. 여기를 바꾸면 메뉴바와 페이지 주소에 함께 반영된다.
 export const menus = [
   {
