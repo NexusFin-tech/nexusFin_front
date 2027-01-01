@@ -49,6 +49,11 @@ export default function App() {
     setMember(loggedIn)
   }
 
+  // 내 인사정보를 고쳤으면 내 정보 화면에도 반영한다
+  function handleSaved(saved: Member) {
+    setMember((current) => (current?.memberId === saved.memberId ? saved : current))
+  }
+
   if (restoring) return null
 
   if (member === null) {
@@ -64,9 +69,9 @@ export default function App() {
             <Route key={page.path} path={page.path} element={<WorkInProgressPage title={page.title} />} />
           ))}
           <Route path="/hr" element={<Navigate to="/hr/list" replace />} />
-          <Route path="/hr/list" element={<HrListPage onExpired={handleExpired} />} />
+          <Route path="/hr/list" element={<HrListPage onExpired={handleExpired} onSaved={handleSaved} />} />
           <Route path="/hr/new" element={<HrNewPage onExpired={handleExpired} />} />
-          <Route path="/my-info" element={<MyInfoPage member={member} />} />
+          <Route path="/my-info" element={<MyInfoPage member={member} onExpired={handleExpired} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

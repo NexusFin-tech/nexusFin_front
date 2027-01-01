@@ -22,9 +22,7 @@ export type MemberListItem = Pick<
   'memberId' | 'loginId' | 'name' | 'phone' | 'email' | 'status' | 'createdAt'
 >
 
-export type NewMember = {
-  loginId: string
-  password: string
+export type MemberInfo = {
   name: string
   phone: string
   birthDate?: string
@@ -33,6 +31,8 @@ export type NewMember = {
   address?: string
   addressDetail?: string
 }
+
+export type NewMember = MemberInfo & { loginId: string; password: string }
 
 export class ApiError extends Error {
   status: number
@@ -54,6 +54,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     throw new ApiError(0, '서버에 연결할 수 없습니다.')
   }
+  if (response.status === 204) return undefined as T
   // 백엔드가 꺼져 있으면 프록시가 JSON 이 아닌 응답을 준다
   const body = await response.json().catch(() => null)
   if (!response.ok || body === null) {
@@ -64,9 +65,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const authHeader = () => ({ Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY)}` })
 
-function post<T>(path: string, body: unknown, headers: Record<string, string> = {}) {
+function send<T>(method: 'POST' | 'PUT', path: string, body: unknown, headers: Record<string, string> = {}) {
   return request<T>(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   })
@@ -77,7 +78,7 @@ export const hasToken = () => sessionStorage.getItem(TOKEN_KEY) !== null
 export const logout = () => sessionStorage.removeItem(TOKEN_KEY)
 
 export async function login(loginId: string, password: string) {
-  const { accessToken } = await post<{ accessToken: string }>('/auth/login', { loginId, password })
+  const { accessToken } = await send<{ accessToken: string }>('POST', '/auth/login', { loginId, password })
   sessionStorage.setItem(TOKEN_KEY, accessToken)
 }
 
@@ -87,4 +88,11 @@ function get<T>(path: string) {
 
 export const getMe = () => get<Member>('/members/me')
 export const getMembers = () => get<MemberListItem[]>('/members')
-export const createMember = (body: NewMember) => post<Member>('/members', body, authHeader())
+export const getMember = (memberId: number) => get<Member>(`/members/${memberId}`)
+export const createMember = (body: NewMember) => send<Member>('POST', '/members', body, authHeader())
+export const updateMember = (memberId: number, body: MemberInfo) =>
+  send<Member>('PUT', `/members/${memberId}`, body, authHeader())
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  send<void>('PUT', '/members/me/password', { currentPassword, newPassword }, authHeader())
+export const resetPassword = (memberId: number) =>
+  send<{ temporaryPassword: string }>('POST', `/members/${memberId}/password-reset`, {}, authHeader())
