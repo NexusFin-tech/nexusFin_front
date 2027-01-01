@@ -1,59 +1,34 @@
-// 화면이 만들어진 업무. 나머지 메뉴는 준비 중으로 표시한다.
-export const isReady = (path: string) => path.startsWith('/hr')
+import { createContext, useContext } from 'react'
+import type { Menu } from './api'
 
-// 상단 메뉴와 하위 항목. 여기를 바꾸면 메뉴바와 페이지 주소에 함께 반영된다.
-export const menus = [
-  {
-    title: '대출심사',
-    path: '/loan-review',
-    children: [
-      { title: '대출심사 1', path: '/loan-review/1' },
-      { title: '대출심사 2', path: '/loan-review/2' },
-      { title: '대출심사 3', path: '/loan-review/3' },
-    ],
-  },
-  {
-    title: '채권현황',
-    path: '/receivables',
-    children: [
-      { title: '채권현황 1', path: '/receivables/1' },
-      { title: '채권현황 2', path: '/receivables/2' },
-      { title: '채권현황 3', path: '/receivables/3' },
-    ],
-  },
-  {
-    title: '거래관리',
-    path: '/transactions',
-    children: [
-      { title: '거래관리 1', path: '/transactions/1' },
-      { title: '거래관리 2', path: '/transactions/2' },
-      { title: '거래관리 3', path: '/transactions/3' },
-    ],
-  },
-  {
-    title: '법착관리',
-    path: '/legal',
-    children: [
-      { title: '법착관리 1', path: '/legal/1' },
-      { title: '법착관리 2', path: '/legal/2' },
-      { title: '법착관리 3', path: '/legal/3' },
-    ],
-  },
-  {
-    title: '공지사항',
-    path: '/notices',
-    children: [
-      { title: '공지사항 1', path: '/notices/1' },
-      { title: '공지사항 2', path: '/notices/2' },
-      { title: '공지사항 3', path: '/notices/3' },
-    ],
-  },
-  {
-    title: '인사관리',
-    path: '/hr',
-    children: [
-      { title: '인사관리 리스트', path: '/hr/list' },
-      { title: '직원 등록', path: '/hr/new' },
-    ],
-  },
-]
+// 메뉴 이름, 순서, 사용 여부는 DB(menu_info)에 있고 시스템설정 > 메뉴관리에서 바꾼다.
+// 어떤 주소에 어떤 화면을 띄울지는 코드가 정한다. 화면을 만들면 여기와 App.tsx 의 screens 에 추가한다.
+export const screenPaths = [
+  '/receivables/list',
+  '/receivables/customers',
+  '/hr/list',
+  '/hr/organizations',
+  '/system/menus',
+  '/system/permissions',
+] as const
+export type ScreenPath = (typeof screenPaths)[number]
+
+/** 화면이 만들어진 주소인지. 나머지 메뉴는 준비 중으로 표시한다. */
+export const isReady = (path: string) => screenPaths.some((screen) => screen === path)
+
+export type MenuNode = Menu & { children: Menu[] }
+
+/** 서버가 정렬해서 준 목록을 대메뉴와 소메뉴로 묶는다. */
+export function toTree(menus: Menu[]): MenuNode[] {
+  return menus
+    .filter((menu) => menu.parentId === null)
+    .map((menu) => ({ ...menu, children: menus.filter((child) => child.parentId === menu.menuId) }))
+}
+
+/** 내가 쓸 수 있는 메뉴. 숨긴 메뉴와 권한이 없는 메뉴는 빠져 있다. */
+export const MenuContext = createContext<MenuNode[]>([])
+export const useMenus = () => useContext(MenuContext)
+
+/** 지금 보고 있는 화면이 이 대메뉴에 속하는지. */
+export const isCurrent = (menu: MenuNode, pathname: string) =>
+  menu.path === pathname || menu.children.some((child) => child.path === pathname)

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 
@@ -41,6 +41,15 @@ export function Field({ label, htmlFor, required, wide, children }: FieldProps) 
     >
       {children}
     </Row>
+  )
+}
+
+export function Select(props: ComponentProps<'select'>) {
+  return (
+    <select
+      className="h-9 w-full rounded-lg border border-input bg-card px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+      {...props}
+    />
   )
 }
 

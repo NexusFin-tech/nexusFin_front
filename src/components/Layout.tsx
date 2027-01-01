@@ -1,6 +1,6 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
-import { menus } from '../menu'
+import { isCurrent, useMenus } from '../menu'
 import { useMenuLayout } from '../menuLayout'
 import Logo from './Logo'
 import SideBar from './SideBar'
@@ -11,6 +11,8 @@ type Props = Omit<UserMenuProps, 'layout' | 'onLayoutChange'>
 
 export default function Layout(props: Props) {
   const [layout, setLayout] = useMenuLayout()
+  const menus = useMenus()
+  const { pathname } = useLocation()
   const userMenu = { ...props, layout, onLayoutChange: setLayout }
   const side = layout === 'side'
 
@@ -19,31 +21,31 @@ export default function Layout(props: Props) {
       {side && <SideBar {...userMenu} />}
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <header className={cn('sticky top-0 z-40 border-b bg-card', side && 'md:hidden')}>
-          <div className="flex h-14 items-center gap-6 px-4 sm:px-6">
+          <div className="flex min-h-14 items-center gap-6 px-4 sm:px-6">
             <Link to="/" className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight">
               <Logo size={28} />
               NexusFin
             </Link>
-            <nav className="ml-4 flex h-full flex-1 gap-1">
+            <nav className="ml-4 flex flex-1 gap-x-1 self-stretch lg:flex-wrap">
               {menus.map((menu) => (
-                <div key={menu.path} className="group relative flex items-center">
-                  <NavLink
+                <div key={menu.menuId} className="group relative flex items-center py-2.5">
+                  <Link
                     to={menu.path}
-                    className={({ isActive }) =>
+                    className={
                       cn(
                         'rounded-lg px-3 py-2 text-[15px] whitespace-nowrap text-muted-foreground transition-colors group-hover:bg-muted group-hover:text-foreground',
-                        isActive && 'bg-secondary font-semibold text-primary group-hover:bg-secondary group-hover:text-primary',
+                        isCurrent(menu, pathname) && 'bg-secondary font-semibold text-primary group-hover:bg-secondary group-hover:text-primary',
                       )
                     }
                   >
                     {menu.title}
-                  </NavLink>
+                  </Link>
                   {/* 마우스를 올리거나 키보드로 들어오면 펼친다 */}
-                  <div className="invisible absolute top-full left-0 pt-1.5 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-has-focus-visible:visible group-has-focus-visible:opacity-100">
+                  {menu.children.length > 0 && <div className="invisible absolute top-full left-0 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-has-focus-visible:visible group-has-focus-visible:opacity-100">
                     <div className="min-w-40 rounded-md border border-foreground/15 bg-popover py-1.5 shadow-md shadow-foreground/10">
                       {menu.children.map((child) => (
                         <NavLink
-                          key={child.path}
+                          key={child.menuId}
                           to={child.path}
                           className={({ isActive }) =>
                             cn(
@@ -56,7 +58,7 @@ export default function Layout(props: Props) {
                         </NavLink>
                       ))}
                     </div>
-                  </div>
+                  </div>}
                 </div>
               ))}
             </nav>
