@@ -9,6 +9,7 @@ import Pagination from '../components/Pagination'
 import { formatNumber, formatPhone } from '../format'
 import { conditionsOf, EMPTY_FILTER, LOAN_STATUS, matches } from '../loanFilter'
 import { statusName } from '../listFilter'
+import { openLoan } from '../loanPopup'
 import { useListFilter } from '../useListFilter'
 import { useLoad } from '../useLoad'
 
@@ -58,9 +59,14 @@ export default function LoanListPage({ title, onExpired }: { title: string; onEx
           <Conditions items={list.conditions} onChange={list.change} />
           <ListTable columns={COLUMNS} empty={found.length > 0 ? null : list.searching ? '조건에 맞는 채권이 없습니다.' : '등록된 채권이 없습니다.'}>
             {list.pageItems.map((loan) => (
-              <TableRow key={loan.loanId} className="hover:bg-accent">
+              <TableRow key={loan.loanId} className="group/row cursor-pointer hover:bg-accent" onClick={() => openLoan(loan.loanId)}>
                 <TableCell className="text-muted-foreground">{loan.loanId}</TableCell>
-                <TableCell className="font-semibold">{loan.customerName}</TableCell>
+                <TableCell>
+                  {/* 키보드로도 열 수 있게 버튼으로 둔다. 클릭은 행이 처리한다 */}
+                  <button type="button" aria-label={`${loan.customerName} 채권 ${loan.loanId} 상세`} className="font-semibold underline-offset-4 group-hover/row:underline">
+                    {loan.customerName}
+                  </button>
+                </TableCell>
                 <TableCell>{loan.customerPhone ? formatPhone(loan.customerPhone) : '-'}</TableCell>
                 <TableCell className="text-right">{formatNumber(loan.loanAmount)}</TableCell>
                 <TableCell className="text-right font-semibold">{formatNumber(loan.balance)}</TableCell>

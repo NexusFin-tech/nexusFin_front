@@ -84,6 +84,27 @@ export function logout() {
 /** 로그인이 끝나는 시각(ms). 로그인하지 않았으면 0. */
 export const getExpiresAt = () => Number(sessionStorage.getItem(EXPIRES_KEY))
 
+/**
+ * 팝업 창은 연 창의 로그인을 따라간다. 연 창에서 시간을 늘렸으면 함께 늘리고, 로그아웃했으면 false 를 돌려준다.
+ * 팝업이 아니거나 연 창이 이미 닫혔으면 아무것도 하지 않는다.
+ */
+export function followOpener() {
+  const opener = window.opener as Window | null
+  if (!opener || opener.closed) return true
+  try {
+    const token = opener.sessionStorage.getItem(TOKEN_KEY)
+    if (token === null) return false
+    const expires = opener.sessionStorage.getItem(EXPIRES_KEY)
+    if (Number(expires) > getExpiresAt()) {
+      sessionStorage.setItem(TOKEN_KEY, token)
+      sessionStorage.setItem(EXPIRES_KEY, String(expires))
+    }
+  } catch {
+    // 다른 사이트가 연 창이면 읽을 수 없다
+  }
+  return true
+}
+
 type Session = { accessToken: string; expiresIn: number }
 
 function saveSession({ accessToken, expiresIn }: Session) {
@@ -126,6 +147,183 @@ export type LoanListItem = {
 }
 
 export const getLoans = () => get<LoanListItem[]>('/loans')
+
+export type LoanContract = {
+  loanId: number
+  applicationId: number | null
+  loanAmount: number | null
+  balance: number | null
+  rate: number | null
+  overdueRate: number | null
+  loanTerm: number | null
+  repayMethod: string | null
+  repayDay: string | null
+  contractDate: string | null
+  startDate: string | null
+  endDate: string | null
+  bankCode: string | null
+  accountNo: string | null
+  status: string | null
+  createdAt: string
+  updatedAt: string | null
+  createdBy: number | null
+  updatedBy: number | null
+}
+
+export type CustomerDetail = {
+  customerId: number
+  name: string
+  phone: string | null
+  birthDate: string | null
+  email: string | null
+  zipCode: string | null
+  address: string | null
+  addressDetail: string | null
+  status: string | null
+  createdAt: string
+  updatedAt: string | null
+  createdBy: number | null
+  updatedBy: number | null
+}
+
+export type LoanDocument = {
+  id: number
+  typeCode: string | null
+  name: string | null
+  submittedDate: string | null
+  status: string | null
+  createdAt: string
+}
+
+export type LoanApplication = {
+  id: number
+  customerId: number
+  loanId: number | null
+  productCode: string | null
+  channelCode: string | null
+  appliedDate: string | null
+  appliedAmount: number | null
+  appliedTerm: number | null
+  hopeRepayMethod: string | null
+  hopeRepayDay: string | null
+  graceTerm: number | null
+  purposeCode: string | null
+  purposeDetail: string | null
+  bankCode: string | null
+  accountNo: string | null
+  occupationCode: string | null
+  companyName: string | null
+  companyAddress: string | null
+  joinedDate: string | null
+  annualIncome: number | null
+  incomeProofCode: string | null
+  houseTypeCode: string | null
+  existingLoanCount: number | null
+  existingLoanBalance: number | null
+  annualExistingRepayment: number | null
+  creditScore: number | null
+  creditGradeCode: string | null
+  creditInquiredDate: string | null
+  dsr: number | null
+  dti: number | null
+  collateralYn: string | null
+  collateralTypeCode: string | null
+  collateralAmount: number | null
+  ltv: number | null
+  status: string | null
+  reviewedDate: string | null
+  approvedAmount: number | null
+  approvedRate: number | null
+  approvedTerm: number | null
+  approvedDate: string | null
+  approvalValidUntil: string | null
+  rejectCode: string | null
+  rejectReason: string | null
+  canceledDate: string | null
+  cancelReason: string | null
+  privacyAgreedYn: string | null
+  creditInquiryAgreedYn: string | null
+  documentSubmittedYn: string | null
+  identityMethodCode: string | null
+  managerId: number | null
+  reviewerId: number | null
+  remark: string | null
+  createdAt: string
+  updatedAt: string | null
+  createdBy: number | null
+  updatedBy: number | null
+  documents: LoanDocument[]
+}
+
+export type Trade = {
+  id: number
+  sequence: number | null
+  type: string | null
+  tradeDate: string | null
+  amount: number | null
+  accountNo: string | null
+  costAmount: number | null
+  chargedAmount: number | null
+  valueDate: string | null
+  repaySequence: number | null
+  interestFrom: string | null
+  interestTo: string | null
+  overdueInterest: number | null
+  normalInterest: number | null
+  principal: number | null
+  balanceAfter: number | null
+  unpaidInterestAfter: number | null
+  unpaidOverdueInterestAfter: number | null
+  unpaidCostAfter: number | null
+  status: string | null
+  originTradeId: number | null
+  createdAt: string
+  createdBy: number | null
+}
+
+export type LegalCase = {
+  id: number
+  division: string | null
+  type: string | null
+  subType: string | null
+  name: string | null
+  caseYear: string | null
+  caseCode: string | null
+  caseNo: string | null
+  court: string | null
+  partyName: string | null
+  partyRoleCode: string | null
+  claimedPrincipal: number | null
+  claimedAmount: number | null
+  suedDate: string | null
+  withdrawnYn: string | null
+  objectionDate: string | null
+  executionTitle: string | null
+  resultCode: string | null
+  requestedDate: string | null
+  resultDate: string | null
+  confirmedDate: string | null
+  prescriptionDate: string | null
+  thirdPartyDebtor: string | null
+  createdAt: string
+  updatedAt: string | null
+  createdBy: number | null
+  updatedBy: number | null
+}
+
+export type LoanDetail = {
+  contract: LoanContract
+  customer: CustomerDetail
+  /** 이 고객의 모든 대출신청. */
+  applications: LoanApplication[]
+  /** 최근 거래가 먼저 온다. */
+  trades: Trade[]
+  legalCases: LegalCase[]
+  otherLoans: LoanListItem[]
+  staffNames: Record<number, string>
+}
+
+export const getLoan = (loanId: number) => get<LoanDetail>(`/loans/${loanId}`)
 
 /** parentId 가 null 이면 대메뉴. used 가 false 면 메뉴바에서 숨긴다. */
 export type Menu = { menuId: number; parentId: number | null; title: string; path: string; used: boolean }
