@@ -2,12 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { ApiError, errorMessage, extendSession, getExpiresAt, getMe, getMenus, hasToken, logout, type Member, type Menu } from './api'
+import { ApiError, errorMessage, extendSession, followOpener, getExpiresAt, getMe, getMenus, hasToken, logout, type Member, type Menu } from './api'
 import Layout from './components/Layout'
 import { isReady, MenuContext, screenPaths, toTree, type ScreenPath } from './menu'
 import CustomerListPage from './pages/CustomerListPage'
 import HomePage from './pages/HomePage'
 import HrListPage from './pages/HrListPage'
+import LoanDetailPage from './pages/LoanDetailPage'
 import LoanListPage from './pages/LoanListPage'
 import LoginPage from './pages/LoginPage'
 import MenuListPage from './pages/MenuListPage'
@@ -53,6 +54,16 @@ export default function App() {
     if (!loggedIn) return
     let warned = false
     const timer = setInterval(() => {
+      if (!followOpener()) {
+        handleLogout()
+        window.close()
+        return
+      }
+      if (getExpiresAt() !== expiresAt) {
+        toast.dismiss(SESSION_TOAST)
+        setExpiresAt(getExpiresAt())
+        return
+      }
       const left = expiresAt - Date.now()
       if (left <= 0) {
         handleExpired()
@@ -142,6 +153,10 @@ export default function App() {
     <BrowserRouter>
       <MenuContext value={tree}>
         <Routes>
+          {/* 새 창으로 여는 화면은 메뉴바 없이 띄운다 */}
+          {menus.some((menu) => menu.path === '/receivables/list') && (
+            <Route path="/receivables/list/:loanId" element={<LoanDetailPage onExpired={handleExpired} />} />
+          )}
           <Route element={<Layout member={member} expiresAt={expiresAt} onExtend={handleExtend} onLogout={() => handleLogout()} />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/my-info" element={<MyInfoPage member={member} onExpired={handleExpired} />} />
